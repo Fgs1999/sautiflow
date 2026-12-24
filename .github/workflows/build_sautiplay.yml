@@ -284,6 +284,7 @@ jobs:
             📱 <i>Android APK files (.apk) uploading below:</i>
 
       - name: Upload Android ARM64 APK to Telegram
+        if: github.ref != 'refs/heads/basslane'
         uses: appleboy/telegram-action@master
         continue-on-error: true
         with:
@@ -292,6 +293,7 @@ jobs:
           document: artifacts/sautiflow_android_arm64/sautiflow_android_arm64.apk
 
       - name: Upload Android ARMv7 APK to Telegram
+        if: github.ref != 'refs/heads/basslane'
         uses: appleboy/telegram-action@master
         continue-on-error: true
         with:
