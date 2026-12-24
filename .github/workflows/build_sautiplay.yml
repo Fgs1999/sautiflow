@@ -47,12 +47,11 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/upload-keystore.jks 2>/dev/null
           if [ -s android/app/upload-keystore.jks ]; then
             if keytool -list -keystore android/app/upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" >/dev/null 2>&1; then
-              cat <<EOF > android/key.properties
-              storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-              keyPassword=${{ secrets.KEY_PASSWORD }}
-              keyAlias=${{ secrets.KEY_ALIAS }}
-              storeFile=upload-keystore.jks
-              EOF
+              printf '%s\n' \
+                "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" \
+                "keyPassword=${{ secrets.KEY_PASSWORD }}" \
+                "keyAlias=${{ secrets.KEY_ALIAS }}" \
+                "storeFile=upload-keystore.jks" > android/key.properties
               echo "Keystore validated; release signing enabled."
             else
               echo "Keystore invalid or wrong password; falling back to debug signing."
