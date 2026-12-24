@@ -187,7 +187,7 @@ private:
     double inGainSm_ = 1.0;
 
     // utility
-    static double clampd(double v, double lo, double hi);
+    static double clampd(double v, double lo, double hi) { return (v < lo) ? lo : ((v > hi) ? hi : v); }
     static void svfStep(double x, double g, double k, double &s1, double &s2, double &lp, double &hp, double &bp);
 };
 
@@ -260,12 +260,6 @@ inline std::vector<double> irfft(const std::vector<double> &realSpec, int n) {
 
 } // namespace BasslaneFFT
 
-
-static double clampd(double v, double lo, double hi) {
-    if (v < lo) return lo;
-    if (v > hi) return hi;
-    return v;
-}
 
 inline BasslanePro64::BasslanePro64() {}
 
@@ -437,8 +431,6 @@ static void svfTPT(double x, double g, double k, double &s1, double &s2,
     lp = lpv; bp = bpv; hp = hpv;
 }
 
-static double clampd2(double v, double lo, double hi) { return clampd(v, lo, hi); }
-
 // Design linear kernel
 inline void BasslanePro64::designLinearKernel() {
     double f = freqHz.load();
@@ -531,8 +523,6 @@ inline void BasslanePro64::designLinearKernel() {
 // TPT one-pole and SVF as above
 // Sub filter processing for one channel sample, given mode etc. Returns filtered value.
 // We'll implement inline in processBlock.
-
-inline double BasslanePro64::clampd(double v, double lo, double hi) { return ::clampd(v, lo, hi); }
 
 static double dbToLin(double db) { return std::pow(10.0, db / 20.0); }
 
