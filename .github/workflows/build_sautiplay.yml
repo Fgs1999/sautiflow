@@ -240,10 +240,10 @@ jobs:
             artifacts/sautiflow_linux/sautiflow_linux.tar.gz
             artifacts/sautiflow_linux_deb/**/*.deb
             artifacts/sautiflow_macos/sautiflow_macos.zip
-          draft: false
           prerelease: false
 
       - name: Send Release Announcement to Telegram
+        if: github.ref != 'refs/heads/basslane'
         uses: appleboy/telegram-action@master
         continue-on-error: true
         with:
