@@ -6,6 +6,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:sautiflow/sautiflow.dart';
 import 'database/preferences_store.dart';
 import 'eq_screen.dart';
+import 'basslane_screen.dart';
 import 'widgets/sauti_icons.dart';
 import 'isolate_player.dart';
 import 'models/audio_profile.dart';
@@ -513,6 +514,18 @@ class _EffectsScreenState extends State<EffectsScreen> {
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
                           ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.graphic_eq_rounded),
+                          color: context.textPrimary,
+                          tooltip: 'Basslane Pro 64',
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const BasslaneScreen(),
+                              ),
+                            );
+                          },
                         ),
                         const Spacer(),
                         Container(
