@@ -1186,6 +1186,28 @@ class _EffectsScreenState extends State<EffectsScreen> {
           ),
           if (visualizerContent != null)
             SliverToBoxAdapter(child: visualizerContent),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Card(
+                child: ListTile(
+                  leading: Icon(Icons.graphic_eq_rounded, color: primaryColor),
+                  title: const Text('Basslane Pro 64'),
+                  subtitle: const Text(
+                      'Low-end stereo-width & bass enhancement (64-bit)'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            BasslaneScreen(player: widget.player),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
