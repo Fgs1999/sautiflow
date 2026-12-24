@@ -522,7 +522,7 @@ class _EffectsScreenState extends State<EffectsScreen> {
                           onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => const BasslaneScreen(),
+                                builder: (_) => BasslaneScreen(player: widget.player),
                               ),
                             );
                           },

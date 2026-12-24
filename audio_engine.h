@@ -400,7 +400,19 @@ extern "C"
     AE_API void ae_set_crystalizer_enabled(AudioEngineHandle *engine, int enabled);
     AE_API void ae_set_crystalizer_params(AudioEngineHandle *engine, float intensity, int high_shelf_enabled, float high_shelf_gain_db);
     AE_API float ae_get_crystalizer_intensity(AudioEngineHandle *engine);
-    AE_API void ae_set_bandpass_enabled(AudioEngineHandle *engine, int enabled);
+
+    // Basslane Pro 64 (64-bit double precision bass enhancement)
+    AE_API void ae_set_basslane_params(AudioEngineHandle *engine,
+        int enabled, int linearPhase,
+        int subFilterEnabled, double subFreqHz, int subMode, int subSlope, double subBoostAmount, int subPost,
+        int filterType, double freqHz, int lpSlope, int bpWidthMode,
+        int monoMode, double recAmount, double recSpeedMs, double recDelayMs,
+        int harmSource, int harmType, double harmAmount, double harmMidSide, double harmDampen, double harmCompress, double harmLevel,
+        double width,
+        int dynMode, double dynThreshDb, double dynReleaseMs, double dynAmount,
+        double bandGainDb, double inputGainDb, double outputGainDb,
+        int limiterEnabled, double limitThresholdDb,
+        int monitorMode);
     AE_API void ae_set_bandpass_params(AudioEngineHandle *engine, float cutoff_hz, float q);
     AE_API void ae_set_peak_eq_enabled(AudioEngineHandle *engine, int enabled);
     AE_API void ae_set_peak_eq_params(AudioEngineHandle *engine, float gain_db, float q, float frequency_hz);

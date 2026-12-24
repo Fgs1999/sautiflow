@@ -69,6 +69,7 @@
 #include "dsp/bass_management_dsp.h"
 #include "dsp/denormals.h"
 #include "dsp/subsonic_filter.h"
+#include "dsp/basslane_pro64.h"
 #include "dsp/scaletempo_dsp.h"
 #include "dsp/stereo_imager_dsp.h"
 #include "dsp/dynamic_loudness_dsp.h"
@@ -4160,6 +4161,9 @@ struct AudioEngineHandle
     bool crystalizerEnabled = false;
     CrystalizerState crystalizer;
 
+    // Basslane Pro 64 (64-bit double precision bass enhancement)
+    BasslanePro64 basslaneDsp;
+
     // Reverb (Freeverb-style FDN)
     bool reverbEnabled = false;
     ReverbNode reverbNode;
@@ -6208,6 +6212,7 @@ static void reinit_clean_room_dsp_filters(AudioEngineHandle *e)
     const int ovFactor = e->dspOversamplingFactor.load(std::memory_order_relaxed);
 
     e->crystalizer.init(sr);
+    e->basslaneDsp.prepare((double)sr, 8192);
     e->clarityDsp.setSampleRate(srF);
     e->clarityDsp.setOversampling(ovFactor);
     e->dialogEnhancerDsp.setSampleRate(srF);
@@ -10910,6 +10915,25 @@ static void decode_producer_loop(AudioEngineHandle *e)
                     runRack(buf64, e->dspStereoBuffer64.data());
                 else
                     runRack(processBuffer, e->dspStereoBuffer.data());
+
+                // Basslane Pro 64 (applied post-rack, stereo)
+                if (e->basslaneDsp.enabled.load(std::memory_order_relaxed) && procCh >= 2 && produced > 0)
+                {
+                    if (use64 && buf64 != nullptr)
+                    {
+                        std::vector<double> L(produced), R(produced);
+                        for (ma_uint32 i = 0; i < produced; ++i) { L[i] = buf64[i * (size_t)procCh + 0]; R[i] = buf64[i * (size_t)procCh + 1]; }
+                        e->basslaneDsp.processBlock(L.data(), R.data(), (int)produced);
+                        for (ma_uint32 i = 0; i < produced; ++i) { buf64[i * (size_t)procCh + 0] = L[i]; buf64[i * (size_t)procCh + 1] = R[i]; }
+                    }
+                    else
+                    {
+                        std::vector<double> L(produced), R(produced);
+                        for (ma_uint32 i = 0; i < produced; ++i) { L[i] = processBuffer[i * (size_t)procCh + 0]; R[i] = processBuffer[i * (size_t)procCh + 1]; }
+                        e->basslaneDsp.processBlock(L.data(), R.data(), (int)produced);
+                        for (ma_uint32 i = 0; i < produced; ++i) { processBuffer[i * (size_t)procCh + 0] = static_cast<float>(L[i]); processBuffer[i * (size_t)procCh + 1] = static_cast<float>(R[i]); }
+                    }
+                }
             }
             else if (procCh != outChInt && produced > 0)
             {
@@ -17819,6 +17843,56 @@ extern "C"
         if (e == nullptr)
             return 0.0f;
         return e->crystalizer.userIntensity;
+    }
+
+    AE_API void ae_set_basslane_params(AudioEngineHandle *e,
+        int enabled, int linearPhase,
+        int subFilterEnabled, double subFreqHz, int subMode, int subSlope, double subBoostAmount, int subPost,
+        int filterType, double freqHz, int lpSlope, int bpWidthMode,
+        int monoMode, double recAmount, double recSpeedMs, double recDelayMs,
+        int harmSource, int harmType, double harmAmount, double harmMidSide, double harmDampen, double harmCompress, double harmLevel,
+        double width,
+        int dynMode, double dynThreshDb, double dynReleaseMs, double dynAmount,
+        double bandGainDb, double inputGainDb, double outputGainDb,
+        int limiterEnabled, double limitThresholdDb,
+        int monitorMode)
+    {
+        if (e == nullptr) return;
+        std::lock_guard<std::mutex> lock(e->dspMutex);
+        e->basslaneDsp.enabled.store(enabled != 0);
+        e->basslaneDsp.linearPhase.store(linearPhase != 0);
+        e->basslaneDsp.subFilterEnabled.store(subFilterEnabled != 0);
+        e->basslaneDsp.subFreqHz.store(subFreqHz);
+        e->basslaneDsp.subMode.store(subMode);
+        e->basslaneDsp.subSlope.store(subSlope);
+        e->basslaneDsp.subBoostAmount.store(subBoostAmount);
+        e->basslaneDsp.subPost.store(subPost != 0);
+        e->basslaneDsp.filterType.store(filterType);
+        e->basslaneDsp.freqHz.store(freqHz);
+        e->basslaneDsp.lpSlope.store(lpSlope);
+        e->basslaneDsp.bpWidthMode.store(bpWidthMode);
+        e->basslaneDsp.monoMode.store(monoMode);
+        e->basslaneDsp.recAmount.store(recAmount);
+        e->basslaneDsp.recSpeedMs.store(recSpeedMs);
+        e->basslaneDsp.recDelayMs.store(recDelayMs);
+        e->basslaneDsp.harmSource.store(harmSource);
+        e->basslaneDsp.harmType.store(harmType);
+        e->basslaneDsp.harmAmount.store(harmAmount);
+        e->basslaneDsp.harmMidSide.store(harmMidSide);
+        e->basslaneDsp.harmDampen.store(harmDampen);
+        e->basslaneDsp.harmCompress.store(harmCompress);
+        e->basslaneDsp.harmLevel.store(harmLevel);
+        e->basslaneDsp.width.store(width);
+        e->basslaneDsp.dynMode.store(dynMode);
+        e->basslaneDsp.dynThreshDb.store(dynThreshDb);
+        e->basslaneDsp.dynReleaseMs.store(dynReleaseMs);
+        e->basslaneDsp.dynAmount.store(dynAmount);
+        e->basslaneDsp.bandGainDb.store(bandGainDb);
+        e->basslaneDsp.inputGainDb.store(inputGainDb);
+        e->basslaneDsp.outputGainDb.store(outputGainDb);
+        e->basslaneDsp.limiterEnabled.store(limiterEnabled != 0);
+        e->basslaneDsp.limitThresholdDb.store(limitThresholdDb);
+        e->basslaneDsp.monitorMode.store(monitorMode);
     }
 
     AE_API void ae_set_stereo_widen(AudioEngineHandle *e, int enabled, float width, float delay_ms)

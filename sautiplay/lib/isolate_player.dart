@@ -1143,6 +1143,81 @@ class IsolateAudioPlayer {
     });
   }
 
+  void setBasslane({
+    required bool enabled,
+    bool linearPhase = false,
+    bool subFilterEnabled = false,
+    double subFreqHz = 60.0,
+    int subMode = 0,
+    int subSlope = 6,
+    double subBoostAmount = 0.0,
+    bool subPost = false,
+    int filterType = 0,
+    double freqHz = 100.0,
+    int lpSlope = 24,
+    int bpWidthMode = 1,
+    int monoMode = 0,
+    double recAmount = 0.5,
+    double recSpeedMs = 50.0,
+    double recDelayMs = 5.0,
+    int harmSource = 0,
+    int harmType = 2,
+    double harmAmount = 0.3,
+    double harmMidSide = 0.0,
+    double harmDampen = 0.3,
+    double harmCompress = 0.0,
+    double harmLevel = 0.3,
+    double width = 1.0,
+    int dynMode = 0,
+    double dynThreshDb = -12.0,
+    double dynReleaseMs = 100.0,
+    double dynAmount = 0.0,
+    double bandGainDb = 0.0,
+    double inputGainDb = 0.0,
+    double outputGainDb = 0.0,
+    bool limiterEnabled = true,
+    double limitThresholdDb = -1.0,
+    int monitorMode = 0,
+  }) {
+    _send({
+      'cmd': 'setBasslane',
+      'enabled': enabled,
+      'linearPhase': linearPhase,
+      'subFilterEnabled': subFilterEnabled,
+      'subFreqHz': subFreqHz,
+      'subMode': subMode,
+      'subSlope': subSlope,
+      'subBoostAmount': subBoostAmount,
+      'subPost': subPost,
+      'filterType': filterType,
+      'freqHz': freqHz,
+      'lpSlope': lpSlope,
+      'bpWidthMode': bpWidthMode,
+      'monoMode': monoMode,
+      'recAmount': recAmount,
+      'recSpeedMs': recSpeedMs,
+      'recDelayMs': recDelayMs,
+      'harmSource': harmSource,
+      'harmType': harmType,
+      'harmAmount': harmAmount,
+      'harmMidSide': harmMidSide,
+      'harmDampen': harmDampen,
+      'harmCompress': harmCompress,
+      'harmLevel': harmLevel,
+      'width': width,
+      'dynMode': dynMode,
+      'dynThreshDb': dynThreshDb,
+      'dynReleaseMs': dynReleaseMs,
+      'dynAmount': dynAmount,
+      'bandGainDb': bandGainDb,
+      'inputGainDb': inputGainDb,
+      'outputGainDb': outputGainDb,
+      'limiterEnabled': limiterEnabled,
+      'limitThresholdDb': limitThresholdDb,
+      'monitorMode': monitorMode,
+    });
+  }
+
   void setBandpass({bool? enabled, double? cutoffHz, double? q}) {
     _send({
       'cmd': 'setBandpass',
@@ -3028,6 +3103,50 @@ void _isolateEntry(_IsolateInitData initData) {
             highShelfEnabled: message['highShelfEnabled'] ?? true,
             highShelfGainDb:
                 (message['highShelfGainDb'] as num?)?.toDouble() ?? 2.0,
+          );
+          break;
+        case 'setBasslane':
+          player.setBasslane(
+            enabled: message['enabled'] ?? false,
+            linearPhase: message['linearPhase'] ?? false,
+            subFilterEnabled: message['subFilterEnabled'] ?? false,
+            subFreqHz: (message['subFreqHz'] as num?)?.toDouble() ?? 60.0,
+            subMode: (message['subMode'] as num?)?.toInt() ?? 0,
+            subSlope: (message['subSlope'] as num?)?.toInt() ?? 6,
+            subBoostAmount:
+                (message['subBoostAmount'] as num?)?.toDouble() ?? 0.0,
+            subPost: message['subPost'] ?? false,
+            filterType: (message['filterType'] as num?)?.toInt() ?? 0,
+            freqHz: (message['freqHz'] as num?)?.toDouble() ?? 100.0,
+            lpSlope: (message['lpSlope'] as num?)?.toInt() ?? 24,
+            bpWidthMode: (message['bpWidthMode'] as num?)?.toInt() ?? 1,
+            monoMode: (message['monoMode'] as num?)?.toInt() ?? 0,
+            recAmount: (message['recAmount'] as num?)?.toDouble() ?? 0.5,
+            recSpeedMs: (message['recSpeedMs'] as num?)?.toDouble() ?? 50.0,
+            recDelayMs: (message['recDelayMs'] as num?)?.toDouble() ?? 5.0,
+            harmSource: (message['harmSource'] as num?)?.toInt() ?? 0,
+            harmType: (message['harmType'] as num?)?.toInt() ?? 2,
+            harmAmount: (message['harmAmount'] as num?)?.toDouble() ?? 0.3,
+            harmMidSide: (message['harmMidSide'] as num?)?.toDouble() ?? 0.0,
+            harmDampen: (message['harmDampen'] as num?)?.toDouble() ?? 0.3,
+            harmCompress:
+                (message['harmCompress'] as num?)?.toDouble() ?? 0.0,
+            harmLevel: (message['harmLevel'] as num?)?.toDouble() ?? 0.3,
+            width: (message['width'] as num?)?.toDouble() ?? 1.0,
+            dynMode: (message['dynMode'] as num?)?.toInt() ?? 0,
+            dynThreshDb:
+                (message['dynThreshDb'] as num?)?.toDouble() ?? -12.0,
+            dynReleaseMs:
+                (message['dynReleaseMs'] as num?)?.toDouble() ?? 100.0,
+            dynAmount: (message['dynAmount'] as num?)?.toDouble() ?? 0.0,
+            bandGainDb: (message['bandGainDb'] as num?)?.toDouble() ?? 0.0,
+            inputGainDb: (message['inputGainDb'] as num?)?.toDouble() ?? 0.0,
+            outputGainDb:
+                (message['outputGainDb'] as num?)?.toDouble() ?? 0.0,
+            limiterEnabled: message['limiterEnabled'] ?? true,
+            limitThresholdDb:
+                (message['limitThresholdDb'] as num?)?.toDouble() ?? -1.0,
+            monitorMode: (message['monitorMode'] as num?)?.toInt() ?? 0,
           );
           break;
         case 'setBandpass':

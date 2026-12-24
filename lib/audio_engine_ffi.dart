@@ -2513,6 +2513,32 @@ typedef _SetCrystalizerParamsNative = ffi.Void Function(
 typedef _SetCrystalizerParamsDart = void Function(
     ffi.Pointer<ffi.Void>, double, int, double);
 
+// Basslane Pro 64 typedefs
+typedef _SetBasslaneParamsNative = ffi.Void Function(
+    ffi.Pointer<ffi.Void>,
+    ffi.Int32, ffi.Int32,
+    ffi.Int32, ffi.Double, ffi.Int32, ffi.Int32, ffi.Double, ffi.Int32,
+    ffi.Int32, ffi.Double, ffi.Int32, ffi.Int32,
+    ffi.Int32, ffi.Double, ffi.Double, ffi.Double,
+    ffi.Int32, ffi.Int32, ffi.Double, ffi.Double, ffi.Double, ffi.Double, ffi.Double,
+    ffi.Double,
+    ffi.Int32, ffi.Double, ffi.Double, ffi.Double,
+    ffi.Double, ffi.Double, ffi.Double,
+    ffi.Int32, ffi.Double,
+    ffi.Int32);
+typedef _SetBasslaneParamsDart = void Function(
+    ffi.Pointer<ffi.Void>,
+    int, int,
+    int, double, int, int, double, int,
+    int, double, int, int,
+    int, double, double, double,
+    int, int, double, double, double, double, double,
+    double,
+    int, double, double, double,
+    double, double, double,
+    int, double,
+    int);
+
 typedef _GetCrystalizerIntensityNative = ffi.Float Function(
     ffi.Pointer<ffi.Void>);
 typedef _GetCrystalizerIntensityDart = double Function(ffi.Pointer<ffi.Void>);
@@ -4253,6 +4279,9 @@ class AudioEngineFFI {
     _getCrystalizerIntensity = _lib.lookupFunction<
         _GetCrystalizerIntensityNative,
         _GetCrystalizerIntensityDart>('ae_get_crystalizer_intensity');
+    // Basslane Pro 64
+    _setBasslaneParams = _lib.lookupFunction<_SetBasslaneParamsNative,
+        _SetBasslaneParamsDart>('ae_set_basslane_params');
     _setBandpassEnabled =
         _lib.lookupFunction<_SetFxEnabledNative, _SetFxEnabledDart>(
       'ae_set_bandpass_enabled',
@@ -5152,7 +5181,10 @@ class AudioEngineFFI {
   // Crystalizer
   late final _SetCrystalizerEnabledDart _setCrystalizerEnabled;
   late final _SetCrystalizerParamsDart _setCrystalizerParams;
-  late final _GetCrystalizerIntensityDart _getCrystalizerIntensity;
+     late final _GetCrystalizerIntensityDart _getCrystalizerIntensity;
+   // Basslane Pro 64
+   late final _SetBasslaneParamsDart _setBasslaneParams;
+
 
   // Reusable native buffer for spectrum analyzer polling (prevents 60 FPS malloc churn)
   ffi.Pointer<ffi.Float>? _analyzerBufferPtr;
@@ -9187,5 +9219,81 @@ class AudioEngineFFI {
   double getCrystalizerIntensity() {
     if (_engine == ffi.nullptr) return 0.0;
     return _getCrystalizerIntensity(_engine);
+  }
+
+  void setBasslaneParams({
+    required bool enabled,
+    bool linearPhase = false,
+    bool subFilterEnabled = false,
+    double subFreqHz = 60.0,
+    int subMode = 0,
+    int subSlope = 6,
+    double subBoostAmount = 0.0,
+    bool subPost = false,
+    int filterType = 0,
+    double freqHz = 100.0,
+    int lpSlope = 24,
+    int bpWidthMode = 1,
+    int monoMode = 0,
+    double recAmount = 0.5,
+    double recSpeedMs = 50.0,
+    double recDelayMs = 5.0,
+    int harmSource = 0,
+    int harmType = 2,
+    double harmAmount = 0.3,
+    double harmMidSide = 0.0,
+    double harmDampen = 0.3,
+    double harmCompress = 0.0,
+    double harmLevel = 0.3,
+    double width = 1.0,
+    int dynMode = 0,
+    double dynThreshDb = -12.0,
+    double dynReleaseMs = 100.0,
+    double dynAmount = 0.0,
+    double bandGainDb = 0.0,
+    double inputGainDb = 0.0,
+    double outputGainDb = 0.0,
+    bool limiterEnabled = true,
+    double limitThresholdDb = -1.0,
+    int monitorMode = 0,
+  }) {
+    if (_engine == ffi.nullptr) return;
+    _setBasslaneParams(
+      _engine,
+      enabled ? 1 : 0,
+      linearPhase ? 1 : 0,
+      subFilterEnabled ? 1 : 0,
+      subFreqHz,
+      subMode,
+      subSlope,
+      subBoostAmount,
+      subPost ? 1 : 0,
+      filterType,
+      freqHz,
+      lpSlope,
+      bpWidthMode,
+      monoMode,
+      recAmount,
+      recSpeedMs,
+      recDelayMs,
+      harmSource,
+      harmType,
+      harmAmount,
+      harmMidSide,
+      harmDampen,
+      harmCompress,
+      harmLevel,
+      width,
+      dynMode,
+      dynThreshDb,
+      dynReleaseMs,
+      dynAmount,
+      bandGainDb,
+      inputGainDb,
+      outputGainDb,
+      limiterEnabled ? 1 : 0,
+      limitThresholdDb,
+      monitorMode,
+    );
   }
 }

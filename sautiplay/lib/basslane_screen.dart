@@ -1,17 +1,69 @@
 import 'package:flutter/material.dart';
+import 'isolate_player.dart';
 
 /// Basslane Pro 64 — low-end stereo-width & bass enhancement effect.
 ///
 /// Port of the 64-bit double-precision "Basslane Pro 64" DSP module
 /// (see `BasslanePro64.h`) into the Sautiflow/Sautiplay application.
+
 class BasslaneScreen extends StatefulWidget {
-  const BasslaneScreen({super.key});
+  final IsolateAudioPlayer? player;
+  const BasslaneScreen({super.key, this.player});
 
   @override
   State<BasslaneScreen> createState() => _BasslaneScreenState();
 }
 
 class _BasslaneScreenState extends State<BasslaneScreen> {
+  IsolateAudioPlayer? get _player => widget.player;
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    if (_player != null) {
+      Future.microtask(_push);
+    }
+  }
+
+  void _push() {
+    _player?.setBasslane(
+      enabled: _enabled,
+      linearPhase: _linearPhase,
+      subFilterEnabled: _subFilterEnabled,
+      subFreqHz: _subFreqHz,
+      subMode: _subMode,
+      subSlope: _subSlope,
+      subBoostAmount: _subBoostAmount,
+      subPost: _subPost,
+      filterType: _filterType,
+      freqHz: _freqHz,
+      lpSlope: _lpSlope,
+      bpWidthMode: _bpWidthMode,
+      monoMode: _monoMode,
+      recAmount: _recAmount,
+      recSpeedMs: _recSpeedMs,
+      recDelayMs: _recDelayMs,
+      harmSource: _harmSource,
+      harmType: _harmType,
+      harmAmount: _harmAmount,
+      harmMidSide: _harmMidSide,
+      harmDampen: _harmDampen,
+      harmCompress: _harmCompress,
+      harmLevel: _harmLevel,
+      width: _width,
+      dynMode: _dynMode,
+      dynThreshDb: _dynThreshDb,
+      dynReleaseMs: _dynReleaseMs,
+      dynAmount: _dynAmount,
+      bandGainDb: _bandGainDb,
+      inputGainDb: _inputGainDb,
+      outputGainDb: _outputGainDb,
+      limiterEnabled: _limiterEnabled,
+      limitThresholdDb: _limitThresholdDb,
+      monitorMode: _monitorMode,
+    );
+  }
+
   bool _enabled = false;
   bool _linearPhase = false;
   bool _subFilterEnabled = false;
