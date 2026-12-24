@@ -167,6 +167,7 @@ class AudioProfileService {
     player.setDialogEnhancer(enabled: false);
     player.setHarmonicBass(enabled: false);
     player.setDynamicSystem(enabled: false);
+    player.setBasslane(enabled: false);
     player.setAnalogWarmth(enabled: false);
     player.setTapeDriftEnabled(false);
     player.setDeEsser(enabled: false);
@@ -186,6 +187,7 @@ class AudioProfileService {
       'dynamicLoudnessEnabled': false,
       'levellerEnabled': false,
       'lookaheadAgcEnabled': false,
+      'basslaneEnabled': false,
     });
 
     // 2. Persist baseline disabled state to storage in parallel
@@ -858,6 +860,7 @@ class AudioProfileService {
       'dialogEnhancerEnabled': false,
       'bassEnabled': false,
       'dynamicSystemEnabled': false,
+      'basslaneEnabled': false,
       'analogWarmthEnabled': false,
       'tapeDriftEnabled': false,
       'deEsserEnabled': false,

@@ -496,6 +496,53 @@ class EqScreen extends StatefulWidget {
       );
     }
 
+    final basslaneEnabled =
+        masterEnabled && (state['basslaneEnabled'] ?? false);
+    player.setBasslane(
+      enabled: basslaneEnabled,
+      linearPhase: state['basslaneLinearPhase'] ?? false,
+      subFilterEnabled: state['basslaneSubFilterEnabled'] ?? false,
+      subFreqHz: (state['basslaneSubFreqHz'] as num?)?.toDouble() ?? 60.0,
+      subMode: (state['basslaneSubMode'] as num?)?.toInt() ?? 0,
+      subSlope: (state['basslaneSubSlope'] as num?)?.toInt() ?? 6,
+      subBoostAmount:
+          (state['basslaneSubBoostAmount'] as num?)?.toDouble() ?? 0.0,
+      subPost: state['basslaneSubPost'] ?? false,
+      filterType: (state['basslaneFilterType'] as num?)?.toInt() ?? 0,
+      freqHz: (state['basslaneFreqHz'] as num?)?.toDouble() ?? 100.0,
+      lpSlope: (state['basslaneLpSlope'] as num?)?.toInt() ?? 24,
+      bpWidthMode: (state['basslaneBpWidthMode'] as num?)?.toInt() ?? 1,
+      monoMode: (state['basslaneMonoMode'] as num?)?.toInt() ?? 0,
+      recAmount: (state['basslaneRecAmount'] as num?)?.toDouble() ?? 0.5,
+      recSpeedMs: (state['basslaneRecSpeedMs'] as num?)?.toDouble() ?? 50.0,
+      recDelayMs: (state['basslaneRecDelayMs'] as num?)?.toDouble() ?? 5.0,
+      harmSource: (state['basslaneHarmSource'] as num?)?.toInt() ?? 0,
+      harmType: (state['basslaneHarmType'] as num?)?.toInt() ?? 2,
+      harmAmount: (state['basslaneHarmAmount'] as num?)?.toDouble() ?? 0.3,
+      harmMidSide:
+          (state['basslaneHarmMidSide'] as num?)?.toDouble() ?? 0.0,
+      harmDampen: (state['basslaneHarmDampen'] as num?)?.toDouble() ?? 0.3,
+      harmCompress:
+          (state['basslaneHarmCompress'] as num?)?.toDouble() ?? 0.0,
+      harmLevel: (state['basslaneHarmLevel'] as num?)?.toDouble() ?? 0.3,
+      width: (state['basslaneWidth'] as num?)?.toDouble() ?? 1.0,
+      dynMode: (state['basslaneDynMode'] as num?)?.toInt() ?? 0,
+      dynThreshDb:
+          (state['basslaneDynThreshDb'] as num?)?.toDouble() ?? -12.0,
+      dynReleaseMs:
+          (state['basslaneDynReleaseMs'] as num?)?.toDouble() ?? 100.0,
+      dynAmount: (state['basslaneDynAmount'] as num?)?.toDouble() ?? 0.0,
+      bandGainDb: (state['basslaneBandGainDb'] as num?)?.toDouble() ?? 0.0,
+      inputGainDb:
+          (state['basslaneInputGainDb'] as num?)?.toDouble() ?? 0.0,
+      outputGainDb:
+          (state['basslaneOutputGainDb'] as num?)?.toDouble() ?? 0.0,
+      limiterEnabled: state['basslaneLimiterEnabled'] ?? true,
+      limitThresholdDb:
+          (state['basslaneLimitThresholdDb'] as num?)?.toDouble() ?? -1.0,
+      monitorMode: (state['basslaneMonitorMode'] as num?)?.toInt() ?? 0,
+    );
+
     player.setAnalogWarmth(
       enabled: analogWarmthEnabled,
       profile: analogWarmthProfile,
@@ -2015,6 +2062,42 @@ class _EqScreenState extends State<EqScreen>
   double _dynamicSystemSideGainY = 0.70;
   double _dynamicSystemMaxDrive = 3.4;
 
+  // 3b. Basslane Pro 64 (low-end stereo width & bass enhancement)
+  bool _basslaneEnabled = false;
+  bool _basslaneLinearPhase = false;
+  bool _basslaneSubFilterEnabled = false;
+  double _basslaneSubFreqHz = 60.0;
+  int _basslaneSubMode = 0; // 0 side, 1 stereo, 2 boost
+  int _basslaneSubSlope = 6;
+  double _basslaneSubBoostAmount = 0.0;
+  bool _basslaneSubPost = false;
+  int _basslaneFilterType = 0; // 0 LP, 1 BP
+  double _basslaneFreqHz = 100.0;
+  int _basslaneLpSlope = 24;
+  int _basslaneBpWidthMode = 1;
+  int _basslaneMonoMode = 0; // 0 off, 1 auto, 2 left, 3 right
+  double _basslaneRecAmount = 0.5;
+  double _basslaneRecSpeedMs = 50.0;
+  double _basslaneRecDelayMs = 5.0;
+  int _basslaneHarmSource = 0; // 0 mid, 1 side, 2 stereo
+  int _basslaneHarmType = 2; // 1, 2, 3
+  double _basslaneHarmAmount = 0.3;
+  double _basslaneHarmMidSide = 0.0;
+  double _basslaneHarmDampen = 0.3;
+  double _basslaneHarmCompress = 0.0;
+  double _basslaneHarmLevel = 0.3;
+  double _basslaneWidth = 1.0;
+  int _basslaneDynMode = 0; // 0 stereo, 1 side
+  double _basslaneDynThreshDb = -12.0;
+  double _basslaneDynReleaseMs = 100.0;
+  double _basslaneDynAmount = 0.0;
+  double _basslaneBandGainDb = 0.0;
+  double _basslaneInputGainDb = 0.0;
+  double _basslaneOutputGainDb = 0.0;
+  bool _basslaneLimiterEnabled = true;
+  double _basslaneLimitThresholdDb = -1.0;
+  int _basslaneMonitorMode = 0; // 0 out, 1 pre, 2 delta, 3 mid, 4 side, 5 solo
+
   // 4. Analog Warmth
   bool _analogWarmthEnabled = false;
   AnalogWarmthProfile _analogWarmthProfile = AnalogWarmthProfile.triode12AX7;
@@ -3486,6 +3569,71 @@ class _EqScreenState extends State<EqScreen>
             (dspMap['dynamicSystemMaxDrive'] as num?)?.toDouble() ??
                 dsBasePreset.maxDrive;
 
+        _basslaneEnabled = dspMap['basslaneEnabled'] ?? false;
+        _basslaneLinearPhase = dspMap['basslaneLinearPhase'] ?? false;
+        _basslaneSubFilterEnabled =
+            dspMap['basslaneSubFilterEnabled'] ?? false;
+        _basslaneSubFreqHz =
+            (dspMap['basslaneSubFreqHz'] as num?)?.toDouble() ?? 60.0;
+        _basslaneSubMode = (dspMap['basslaneSubMode'] as num?)?.toInt() ?? 0;
+        _basslaneSubSlope =
+            (dspMap['basslaneSubSlope'] as num?)?.toInt() ?? 6;
+        _basslaneSubBoostAmount =
+            (dspMap['basslaneSubBoostAmount'] as num?)?.toDouble() ?? 0.0;
+        _basslaneSubPost = dspMap['basslaneSubPost'] ?? false;
+        _basslaneFilterType =
+            (dspMap['basslaneFilterType'] as num?)?.toInt() ?? 0;
+        _basslaneFreqHz =
+            (dspMap['basslaneFreqHz'] as num?)?.toDouble() ?? 100.0;
+        _basslaneLpSlope =
+            (dspMap['basslaneLpSlope'] as num?)?.toInt() ?? 24;
+        _basslaneBpWidthMode =
+            (dspMap['basslaneBpWidthMode'] as num?)?.toInt() ?? 1;
+        _basslaneMonoMode =
+            (dspMap['basslaneMonoMode'] as num?)?.toInt() ?? 0;
+        _basslaneRecAmount =
+            (dspMap['basslaneRecAmount'] as num?)?.toDouble() ?? 0.5;
+        _basslaneRecSpeedMs =
+            (dspMap['basslaneRecSpeedMs'] as num?)?.toDouble() ?? 50.0;
+        _basslaneRecDelayMs =
+            (dspMap['basslaneRecDelayMs'] as num?)?.toDouble() ?? 5.0;
+        _basslaneHarmSource =
+            (dspMap['basslaneHarmSource'] as num?)?.toInt() ?? 0;
+        _basslaneHarmType =
+            (dspMap['basslaneHarmType'] as num?)?.toInt() ?? 2;
+        _basslaneHarmAmount =
+            (dspMap['basslaneHarmAmount'] as num?)?.toDouble() ?? 0.3;
+        _basslaneHarmMidSide =
+            (dspMap['basslaneHarmMidSide'] as num?)?.toDouble() ?? 0.0;
+        _basslaneHarmDampen =
+            (dspMap['basslaneHarmDampen'] as num?)?.toDouble() ?? 0.3;
+        _basslaneHarmCompress =
+            (dspMap['basslaneHarmCompress'] as num?)?.toDouble() ?? 0.0;
+        _basslaneHarmLevel =
+            (dspMap['basslaneHarmLevel'] as num?)?.toDouble() ?? 0.3;
+        _basslaneWidth =
+            (dspMap['basslaneWidth'] as num?)?.toDouble() ?? 1.0;
+        _basslaneDynMode =
+            (dspMap['basslaneDynMode'] as num?)?.toInt() ?? 0;
+        _basslaneDynThreshDb =
+            (dspMap['basslaneDynThreshDb'] as num?)?.toDouble() ?? -12.0;
+        _basslaneDynReleaseMs =
+            (dspMap['basslaneDynReleaseMs'] as num?)?.toDouble() ?? 100.0;
+        _basslaneDynAmount =
+            (dspMap['basslaneDynAmount'] as num?)?.toDouble() ?? 0.0;
+        _basslaneBandGainDb =
+            (dspMap['basslaneBandGainDb'] as num?)?.toDouble() ?? 0.0;
+        _basslaneInputGainDb =
+            (dspMap['basslaneInputGainDb'] as num?)?.toDouble() ?? 0.0;
+        _basslaneOutputGainDb =
+            (dspMap['basslaneOutputGainDb'] as num?)?.toDouble() ?? 0.0;
+        _basslaneLimiterEnabled =
+            dspMap['basslaneLimiterEnabled'] ?? true;
+        _basslaneLimitThresholdDb =
+            (dspMap['basslaneLimitThresholdDb'] as num?)?.toDouble() ?? -1.0;
+        _basslaneMonitorMode =
+            (dspMap['basslaneMonitorMode'] as num?)?.toInt() ?? 0;
+
         _analogWarmthEnabled = dspMap['analogWarmthEnabled'] ?? false;
         _analogWarmthProfile = AnalogWarmthProfile.values.firstWhere(
           (e) => e.value == (dspMap['analogWarmthProfile'] ?? 0),
@@ -3840,6 +3988,7 @@ class _EqScreenState extends State<EqScreen>
     _updateDialogEnhancer();
     _updateHarmonicBass();
     _updateDynamicSystem();
+    _updateBasslane();
     _updateAnalogWarmth();
     _updateDeEsser();
     _updateDownwardExpander();
@@ -3988,6 +4137,45 @@ class _EqScreenState extends State<EqScreen>
         strength: _dynamicSystemStrength,
       );
     }
+  }
+
+  void _updateBasslane() {
+    widget.player.setBasslane(
+      enabled: _basslaneEnabled,
+      linearPhase: _basslaneLinearPhase,
+      subFilterEnabled: _basslaneSubFilterEnabled,
+      subFreqHz: _basslaneSubFreqHz,
+      subMode: _basslaneSubMode,
+      subSlope: _basslaneSubSlope,
+      subBoostAmount: _basslaneSubBoostAmount,
+      subPost: _basslaneSubPost,
+      filterType: _basslaneFilterType,
+      freqHz: _basslaneFreqHz,
+      lpSlope: _basslaneLpSlope,
+      bpWidthMode: _basslaneBpWidthMode,
+      monoMode: _basslaneMonoMode,
+      recAmount: _basslaneRecAmount,
+      recSpeedMs: _basslaneRecSpeedMs,
+      recDelayMs: _basslaneRecDelayMs,
+      harmSource: _basslaneHarmSource,
+      harmType: _basslaneHarmType,
+      harmAmount: _basslaneHarmAmount,
+      harmMidSide: _basslaneHarmMidSide,
+      harmDampen: _basslaneHarmDampen,
+      harmCompress: _basslaneHarmCompress,
+      harmLevel: _basslaneHarmLevel,
+      width: _basslaneWidth,
+      dynMode: _basslaneDynMode,
+      dynThreshDb: _basslaneDynThreshDb,
+      dynReleaseMs: _basslaneDynReleaseMs,
+      dynAmount: _basslaneDynAmount,
+      bandGainDb: _basslaneBandGainDb,
+      inputGainDb: _basslaneInputGainDb,
+      outputGainDb: _basslaneOutputGainDb,
+      limiterEnabled: _basslaneLimiterEnabled,
+      limitThresholdDb: _basslaneLimitThresholdDb,
+      monitorMode: _basslaneMonitorMode,
+    );
   }
 
   void _updateAnalogWarmth() {
@@ -4708,6 +4896,40 @@ class _EqScreenState extends State<EqScreen>
       'dynamicSystemSideGainX': _dynamicSystemSideGainX,
       'dynamicSystemSideGainY': _dynamicSystemSideGainY,
       'dynamicSystemMaxDrive': _dynamicSystemMaxDrive,
+      'basslaneEnabled': _basslaneEnabled,
+      'basslaneLinearPhase': _basslaneLinearPhase,
+      'basslaneSubFilterEnabled': _basslaneSubFilterEnabled,
+      'basslaneSubFreqHz': _basslaneSubFreqHz,
+      'basslaneSubMode': _basslaneSubMode,
+      'basslaneSubSlope': _basslaneSubSlope,
+      'basslaneSubBoostAmount': _basslaneSubBoostAmount,
+      'basslaneSubPost': _basslaneSubPost,
+      'basslaneFilterType': _basslaneFilterType,
+      'basslaneFreqHz': _basslaneFreqHz,
+      'basslaneLpSlope': _basslaneLpSlope,
+      'basslaneBpWidthMode': _basslaneBpWidthMode,
+      'basslaneMonoMode': _basslaneMonoMode,
+      'basslaneRecAmount': _basslaneRecAmount,
+      'basslaneRecSpeedMs': _basslaneRecSpeedMs,
+      'basslaneRecDelayMs': _basslaneRecDelayMs,
+      'basslaneHarmSource': _basslaneHarmSource,
+      'basslaneHarmType': _basslaneHarmType,
+      'basslaneHarmAmount': _basslaneHarmAmount,
+      'basslaneHarmMidSide': _basslaneHarmMidSide,
+      'basslaneHarmDampen': _basslaneHarmDampen,
+      'basslaneHarmCompress': _basslaneHarmCompress,
+      'basslaneHarmLevel': _basslaneHarmLevel,
+      'basslaneWidth': _basslaneWidth,
+      'basslaneDynMode': _basslaneDynMode,
+      'basslaneDynThreshDb': _basslaneDynThreshDb,
+      'basslaneDynReleaseMs': _basslaneDynReleaseMs,
+      'basslaneDynAmount': _basslaneDynAmount,
+      'basslaneBandGainDb': _basslaneBandGainDb,
+      'basslaneInputGainDb': _basslaneInputGainDb,
+      'basslaneOutputGainDb': _basslaneOutputGainDb,
+      'basslaneLimiterEnabled': _basslaneLimiterEnabled,
+      'basslaneLimitThresholdDb': _basslaneLimitThresholdDb,
+      'basslaneMonitorMode': _basslaneMonitorMode,
       'analogWarmthEnabled': _analogWarmthEnabled,
       'analogWarmthProfile': _analogWarmthProfile.value,
       'analogWarmthDrive': _analogWarmthDrive,
@@ -5216,6 +5438,42 @@ class _EqScreenState extends State<EqScreen>
       _dynamicSystemSideGainY = 0.70;
       _dynamicSystemMaxDrive = 3.4;
       widget.player.setDynamicSystem(enabled: false);
+
+      _basslaneEnabled = false;
+      _basslaneLinearPhase = false;
+      _basslaneSubFilterEnabled = false;
+      _basslaneSubFreqHz = 60.0;
+      _basslaneSubMode = 0;
+      _basslaneSubSlope = 6;
+      _basslaneSubBoostAmount = 0.0;
+      _basslaneSubPost = false;
+      _basslaneFilterType = 0;
+      _basslaneFreqHz = 100.0;
+      _basslaneLpSlope = 24;
+      _basslaneBpWidthMode = 1;
+      _basslaneMonoMode = 0;
+      _basslaneRecAmount = 0.5;
+      _basslaneRecSpeedMs = 50.0;
+      _basslaneRecDelayMs = 5.0;
+      _basslaneHarmSource = 0;
+      _basslaneHarmType = 2;
+      _basslaneHarmAmount = 0.3;
+      _basslaneHarmMidSide = 0.0;
+      _basslaneHarmDampen = 0.3;
+      _basslaneHarmCompress = 0.0;
+      _basslaneHarmLevel = 0.3;
+      _basslaneWidth = 1.0;
+      _basslaneDynMode = 0;
+      _basslaneDynThreshDb = -12.0;
+      _basslaneDynReleaseMs = 100.0;
+      _basslaneDynAmount = 0.0;
+      _basslaneBandGainDb = 0.0;
+      _basslaneInputGainDb = 0.0;
+      _basslaneOutputGainDb = 0.0;
+      _basslaneLimiterEnabled = true;
+      _basslaneLimitThresholdDb = -1.0;
+      _basslaneMonitorMode = 0;
+      widget.player.setBasslane(enabled: false);
 
       _analogWarmthEnabled = false;
       _analogWarmthProfile = AnalogWarmthProfile.triode12AX7;
@@ -7000,7 +7258,7 @@ class _EqScreenState extends State<EqScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   child: M3EList(
-                    itemCount: 2,
+                    itemCount: 3,
                     onTap: (index) {
                       switch (index) {
                         case 0:
@@ -7017,6 +7275,14 @@ class _EqScreenState extends State<EqScreen>
                             SautiIcons.dynamicSystem,
                             (_) => _buildDynamicSystemSection(),
                             shape: Shapes.burst,
+                          );
+                          break;
+                        case 2:
+                          _openDetailScreen(
+                            'Basslane Pro 64',
+                            Icons.graphic_eq_rounded,
+                            (_) => _buildBasslaneSection(),
+                            shape: Shapes.c4SidedCookie,
                           );
                           break;
                       }
@@ -7065,6 +7331,26 @@ class _EqScreenState extends State<EqScreen>
                           SautiIcons.dynamicSystem,
                           (_) => _buildDynamicSystemSection(),
                           shape: Shapes.burst,
+                        ),
+                      );
+                      return _buildEffectTileCard(
+                        icon: Icons.graphic_eq_rounded,
+                        shape: Shapes.c4SidedCookie,
+                        title: 'Basslane Pro 64',
+                        subtitle: _basslaneEnabled
+                            ? '${_basslaneLinearPhase ? 'Linear Phase' : 'Minimum Phase'} · ${_basslaneFreqHz.toInt()} Hz · Width ${_basslaneWidth.toStringAsFixed(2)}x'
+                            : 'Disabled',
+                        isEnabled: _basslaneEnabled,
+                        onToggle: (v) {
+                          setState(() => _basslaneEnabled = v);
+                          _updateBasslane();
+                          _saveEqState();
+                        },
+                        onTapDetail: () => _openDetailScreen(
+                          'Basslane Pro 64',
+                          Icons.graphic_eq_rounded,
+                          (_) => _buildBasslaneSection(),
+                          shape: Shapes.c4SidedCookie,
                         ),
                       );
                     },
@@ -11262,6 +11548,478 @@ class _EqScreenState extends State<EqScreen>
               },
             ),
           ],
+        ),
+      ],
+    );
+  }
+
+  Widget _basslaneSubheading(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          color: primaryColor.withValues(alpha: 0.85),
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.9,
+        ),
+      ),
+    );
+  }
+
+  Widget _basslaneSwitchRow(
+      String label, bool value, ValueChanged<bool> onChanged) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+          ),
+        ),
+        Switch.adaptive(
+          value: value,
+          activeTrackColor: primaryColor.withValues(alpha: 0.5),
+          activeThumbColor: primaryColor,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _basslaneSliderRow(
+    String label,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> onChanged, {
+    String Function(double)? formatter,
+  }) {
+    final display = (formatter ?? (v) => v.toStringAsFixed(2))(value);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 12.5)),
+            Text(display,
+                style: const TextStyle(fontSize: 11.5, color: Colors.white60)),
+          ],
+        ),
+        Slider(
+          value: value.clamp(min, max).toDouble(),
+          min: min,
+          max: max,
+          activeColor: primaryColor,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _basslaneChoiceRow(
+    String label,
+    List<String> options,
+    int selectedIndex,
+    ValueChanged<int> onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12.5)),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: List.generate(options.length, (i) {
+              return ChoiceChip(
+                label: Text(options[i], style: const TextStyle(fontSize: 11)),
+                selected: selectedIndex == i,
+                selectedColor: primaryColor.withValues(alpha: 0.25),
+                onSelected: (selected) {
+                  if (selected) onChanged(i);
+                },
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBasslaneSection() {
+    const lpSlopes = [6, 12, 18, 24, 36, 48];
+    final lpSlopeIdx = lpSlopes.indexOf(_basslaneLpSlope);
+    return _CollapsibleSection(
+      icon: Center(
+        child: Icon(Icons.graphic_eq_rounded, color: primaryColor, size: 20),
+      ),
+      title: 'Basslane Pro 64',
+      subtitle: 'Low-end stereo width & bass enhancement',
+      isEnabled: _basslaneEnabled,
+      onToggle: (v) {
+        setState(() => _basslaneEnabled = v);
+        _updateBasslane();
+        _saveEqState();
+      },
+      children: [
+        _basslaneSwitchRow('Linear phase', _basslaneLinearPhase, (v) {
+          setState(() => _basslaneLinearPhase = v);
+          if (_basslaneEnabled) _updateBasslane();
+          _saveEqState();
+        }),
+        _basslaneSubheading('Sub Filter'),
+        _basslaneSwitchRow('Sub filter enabled', _basslaneSubFilterEnabled, (v) {
+          setState(() => _basslaneSubFilterEnabled = v);
+          if (_basslaneEnabled) _updateBasslane();
+          _saveEqState();
+        }),
+        _basslaneSliderRow(
+          'Sub freq (Hz)',
+          _basslaneSubFreqHz,
+          20,
+          200,
+          (v) {
+            setState(() => _basslaneSubFreqHz = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(0)} Hz',
+        ),
+        _basslaneChoiceRow(
+          'Sub mode',
+          const ['Side', 'Stereo', 'Boost'],
+          _basslaneSubMode,
+          (i) {
+            setState(() => _basslaneSubMode = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneChoiceRow(
+          'Sub slope',
+          const ['6', '18'],
+          _basslaneSubSlope == 18 ? 1 : 0,
+          (i) {
+            setState(() => _basslaneSubSlope = i == 0 ? 6 : 18);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSliderRow(
+          'Sub boost',
+          _basslaneSubBoostAmount,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneSubBoostAmount = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSwitchRow('Sub post', _basslaneSubPost, (v) {
+          setState(() => _basslaneSubPost = v);
+          if (_basslaneEnabled) _updateBasslane();
+          _saveEqState();
+        }),
+        _basslaneSubheading('Crossover Filter'),
+        _basslaneChoiceRow(
+          'Filter type',
+          const ['LP', 'BP'],
+          _basslaneFilterType,
+          (i) {
+            setState(() => _basslaneFilterType = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSliderRow(
+          'Freq (Hz)',
+          _basslaneFreqHz,
+          30,
+          20000,
+          (v) {
+            setState(() => _basslaneFreqHz = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(0)} Hz',
+        ),
+        _basslaneChoiceRow(
+          'LP slope',
+          const ['6', '12', '18', '24', '36', '48'],
+          lpSlopeIdx < 0 ? 3 : lpSlopeIdx,
+          (i) {
+            setState(() => _basslaneLpSlope = lpSlopes[i]);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneChoiceRow(
+          'BP width',
+          const ['Narrow', 'Medium', 'Wide'],
+          _basslaneBpWidthMode,
+          (i) {
+            setState(() => _basslaneBpWidthMode = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSubheading('Mono Recovery'),
+        _basslaneChoiceRow(
+          'Mode',
+          const ['Off', 'Auto', 'Left', 'Right'],
+          _basslaneMonoMode,
+          (i) {
+            setState(() => _basslaneMonoMode = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSliderRow(
+          'Amount',
+          _basslaneRecAmount,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneRecAmount = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${(v * 100).toInt()}%',
+        ),
+        _basslaneSliderRow(
+          'Speed (ms)',
+          _basslaneRecSpeedMs,
+          5,
+          500,
+          (v) {
+            setState(() => _basslaneRecSpeedMs = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(0)} ms',
+        ),
+        _basslaneSliderRow(
+          'Delay (ms)',
+          _basslaneRecDelayMs,
+          0,
+          50,
+          (v) {
+            setState(() => _basslaneRecDelayMs = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(1)} ms',
+        ),
+        _basslaneSubheading('Stereo Harmonics'),
+        _basslaneChoiceRow(
+          'Source',
+          const ['Mid', 'Side', 'Stereo'],
+          _basslaneHarmSource,
+          (i) {
+            setState(() => _basslaneHarmSource = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneChoiceRow(
+          'Type',
+          const ['1', '2', '3'],
+          (_basslaneHarmType - 1).clamp(0, 2).toInt(),
+          (i) {
+            setState(() => _basslaneHarmType = i + 1);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSliderRow(
+          'Amount',
+          _basslaneHarmAmount,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneHarmAmount = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${(v * 100).toInt()}%',
+        ),
+        _basslaneSliderRow(
+          'Mid/Side',
+          _basslaneHarmMidSide,
+          -1,
+          1,
+          (v) {
+            setState(() => _basslaneHarmMidSide = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => v.toStringAsFixed(2),
+        ),
+        _basslaneSliderRow(
+          'Dampen',
+          _basslaneHarmDampen,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneHarmDampen = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${(v * 100).toInt()}%',
+        ),
+        _basslaneSliderRow(
+          'Compress',
+          _basslaneHarmCompress,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneHarmCompress = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${(v * 100).toInt()}%',
+        ),
+        _basslaneSliderRow(
+          'Level',
+          _basslaneHarmLevel,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneHarmLevel = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${(v * 100).toInt()}%',
+        ),
+        _basslaneSubheading('Width & Dynamics'),
+        _basslaneSliderRow(
+          'Width',
+          _basslaneWidth,
+          0,
+          2,
+          (v) {
+            setState(() => _basslaneWidth = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(2)}x',
+        ),
+        _basslaneChoiceRow(
+          'Dyn mode',
+          const ['Stereo', 'Side'],
+          _basslaneDynMode,
+          (i) {
+            setState(() => _basslaneDynMode = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+        ),
+        _basslaneSliderRow(
+          'Dyn thresh (dB)',
+          _basslaneDynThreshDb,
+          -60,
+          0,
+          (v) {
+            setState(() => _basslaneDynThreshDb = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(1)} dB',
+        ),
+        _basslaneSliderRow(
+          'Dyn release (ms)',
+          _basslaneDynReleaseMs,
+          10,
+          2000,
+          (v) {
+            setState(() => _basslaneDynReleaseMs = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(0)} ms',
+        ),
+        _basslaneSliderRow(
+          'Dyn amount',
+          _basslaneDynAmount,
+          0,
+          1,
+          (v) {
+            setState(() => _basslaneDynAmount = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${(v * 100).toInt()}%',
+        ),
+        _basslaneSubheading('Gains & Limiter'),
+        _basslaneSliderRow(
+          'Band gain (dB)',
+          _basslaneBandGainDb,
+          -12,
+          12,
+          (v) {
+            setState(() => _basslaneBandGainDb = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(1)} dB',
+        ),
+        _basslaneSliderRow(
+          'Input gain (dB)',
+          _basslaneInputGainDb,
+          -12,
+          12,
+          (v) {
+            setState(() => _basslaneInputGainDb = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(1)} dB',
+        ),
+        _basslaneSliderRow(
+          'Output gain (dB)',
+          _basslaneOutputGainDb,
+          -12,
+          12,
+          (v) {
+            setState(() => _basslaneOutputGainDb = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(1)} dB',
+        ),
+        _basslaneSwitchRow('Limiter', _basslaneLimiterEnabled, (v) {
+          setState(() => _basslaneLimiterEnabled = v);
+          if (_basslaneEnabled) _updateBasslane();
+          _saveEqState();
+        }),
+        _basslaneSliderRow(
+          'Limit thresh (dB)',
+          _basslaneLimitThresholdDb,
+          -12,
+          0,
+          (v) {
+            setState(() => _basslaneLimitThresholdDb = v);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
+          formatter: (v) => '${v.toStringAsFixed(1)} dB',
+        ),
+        _basslaneSubheading('Monitor'),
+        _basslaneChoiceRow(
+          'Mode',
+          const ['Out', 'Pre', 'Delta', 'Mid', 'Side', 'Solo'],
+          _basslaneMonitorMode,
+          (i) {
+            setState(() => _basslaneMonitorMode = i);
+            if (_basslaneEnabled) _updateBasslane();
+            _saveEqState();
+          },
         ),
       ],
     );

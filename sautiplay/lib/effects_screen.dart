@@ -6,7 +6,6 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:sautiflow/sautiflow.dart';
 import 'database/preferences_store.dart';
 import 'eq_screen.dart';
-import 'basslane_screen.dart';
 import 'widgets/sauti_icons.dart';
 import 'isolate_player.dart';
 import 'models/audio_profile.dart';
@@ -514,18 +513,6 @@ class _EffectsScreenState extends State<EffectsScreen> {
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
                           ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.graphic_eq_rounded),
-                          color: context.textPrimary,
-                          tooltip: 'Basslane Pro 64',
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => BasslaneScreen(player: widget.player),
-                              ),
-                            );
-                          },
                         ),
                         const Spacer(),
                         Container(
@@ -1186,28 +1173,6 @@ class _EffectsScreenState extends State<EffectsScreen> {
           ),
           if (visualizerContent != null)
             SliverToBoxAdapter(child: visualizerContent),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Card(
-                child: ListTile(
-                  leading: Icon(Icons.graphic_eq_rounded, color: primaryColor),
-                  title: const Text('Basslane Pro 64'),
-                  subtitle: const Text(
-                      'Low-end stereo-width & bass enhancement (64-bit)'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            BasslaneScreen(player: widget.player),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
