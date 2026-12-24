@@ -7313,26 +7313,28 @@ class _EqScreenState extends State<EqScreen>
                           ),
                         );
                       }
-                      return _buildEffectTileCard(
-                        icon: SautiIcons.dynamicSystem,
-                        shape: Shapes.burst,
-                        title: 'Dynamic System',
-                        subtitle: _dynamicSystemEnabled
-                            ? '${_getTransducerProfileName(_dynamicSystemProfile)} (${(_dynamicSystemStrength * 100).toInt()}%)'
-                            : 'Disabled',
-                        isEnabled: _dynamicSystemEnabled,
-                        onToggle: (v) {
-                          setState(() => _dynamicSystemEnabled = v);
-                          _updateDynamicSystem();
-                          _saveEqState();
-                        },
-                        onTapDetail: () => _openDetailScreen(
-                          'Dynamic System',
-                          SautiIcons.dynamicSystem,
-                          (_) => _buildDynamicSystemSection(),
+                      if (index == 1) {
+                        return _buildEffectTileCard(
+                          icon: SautiIcons.dynamicSystem,
                           shape: Shapes.burst,
-                        ),
-                      );
+                          title: 'Dynamic System',
+                          subtitle: _dynamicSystemEnabled
+                              ? '${_getTransducerProfileName(_dynamicSystemProfile)} (${(_dynamicSystemStrength * 100).toInt()}%)'
+                              : 'Disabled',
+                          isEnabled: _dynamicSystemEnabled,
+                          onToggle: (v) {
+                            setState(() => _dynamicSystemEnabled = v);
+                            _updateDynamicSystem();
+                            _saveEqState();
+                          },
+                          onTapDetail: () => _openDetailScreen(
+                            'Dynamic System',
+                            SautiIcons.dynamicSystem,
+                            (_) => _buildDynamicSystemSection(),
+                            shape: Shapes.burst,
+                          ),
+                        );
+                      }
                       return _buildEffectTileCard(
                         icon: Icons.graphic_eq_rounded,
                         shape: Shapes.c4SidedCookie,
