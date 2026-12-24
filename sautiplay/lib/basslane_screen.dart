@@ -62,6 +62,8 @@ class _BasslaneScreenState extends State<BasslaneScreen> {
           const SizedBox(height: 12),
           if (_enabled) ...[
             _section('Sub Filter', [
+              _switch('Linear phase', _linearPhase,
+                  (v) => setState(() => _linearPhase = v)),
               _switch('Sub filter enabled', _subFilterEnabled,
                   (v) => setState(() => _subFilterEnabled = v)),
               _slider('Sub freq (Hz)', _subFreqHz, 20, 200,
